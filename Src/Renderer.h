@@ -85,8 +85,10 @@ public:
     float MaxDepth = 1.0f;
     
     // DX resources.
+#if defined(_DEBUG)
     ComPtr<ID3D12Debug> DebugController;
     ComPtr<IDXGIDebug1> DebugDXGI;
+#endif
     ComPtr<ID3D12Device7> Device;
     ComPtr<IDXGIFactory7> Factory;
     ComPtr<IDXGIAdapter1> Adapter;

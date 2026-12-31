@@ -265,8 +265,9 @@ bool UIBase::OpenSceneBrowser()
     }
     
     IShellItem *DefaultFolder = NULL;
-    LPCTSTR DefaultFolderPath = L"C:\\Users\\olive\\Documents\\DXRenderer\\Meshes"; // Very Hard Coded!
-    if (SUCCEEDED(SHCreateItemFromParsingName(DefaultFolderPath, NULL, IID_PPV_ARGS(&DefaultFolder))))
+    std::filesystem::path MeshesPath = G_MainWindow->GetRootDirectory().concat("\\Meshes");
+    LPCTSTR NativeDefaultFolderPath = MeshesPath.c_str(); 
+    if (SUCCEEDED(SHCreateItemFromParsingName(NativeDefaultFolderPath, NULL, IID_PPV_ARGS(&DefaultFolder))))
     {
         if (FAILED(FileOpenDialog->SetFolder(DefaultFolder)))
         {

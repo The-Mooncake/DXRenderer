@@ -34,7 +34,7 @@ class RenderMesh
 {
 public:
     RenderMesh(const USDScene* InReader);
-    void Load(class pxr::UsdPrim& InMesh);
+    bool Load(class pxr::UsdPrim& InMesh);
 
     std::shared_ptr<MeshData> GetMeshData() { return SharedMeshData; }
 

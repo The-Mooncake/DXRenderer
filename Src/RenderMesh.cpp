@@ -97,18 +97,18 @@ bool RenderMesh::ValidatePrim(UsdPrim& Mesh)
     
     bool bHasIndices = Mesh.HasAttribute(UsdGeomTokens->faceVertexIndices);
     bool bHasPoints = Mesh.HasAttribute(UsdGeomTokens->points);
-    bool bHasNormals = Mesh.HasAttribute(UsdGeomTokens->normals);
-    bool bHasUVs = Mesh.HasAttribute(TfToken(TokenAttrUVs));
+    bool bHasNormals = Mesh.GetAttribute(UsdGeomTokens->normals) ? Mesh.GetAttribute(UsdGeomTokens->normals).HasAuthoredValue() : false;
+    bool bHasUVs = Mesh.GetAttribute(TfToken(TokenAttrUVs)) ? Mesh.GetAttribute(TfToken(TokenAttrUVs)).HasAuthoredValue() : false;
 
     return bIsPointBased && bHasIndices && bHasPoints && bHasNormals && bHasUVs;
 }
 
-void RenderMesh::Load(UsdPrim& InMesh)
+bool RenderMesh::Load(UsdPrim& InMesh)
 {
     if (!ValidatePrim(InMesh))
     {
         std::cout << "USDReader::LoadMesh: Mesh at '" << InMesh.GetDisplayName() << "' does not have valid data!" << "\n";
-        return; 
+        return false; 
     }
 
     Mesh = InMesh;
@@ -118,6 +118,7 @@ void RenderMesh::Load(UsdPrim& InMesh)
     
     // Process data to render data.
     SharedMeshData->ProcessVertices(Reader->IsYUp());
+    return true;
 }
 
 template <typename SrcT>
@@ -214,13 +215,21 @@ void RenderMesh::TriangulateUsdGeometry()
     VtArray<GfVec3f> InNormals;
     UsdAttribute AttrNormals = Mesh.GetAttribute(UsdGeomTokens->normals);
     AttrNormals.Get<VtArray<GfVec3f>>(&InNormals);
-    
-    VtValue InNormalsVal(InNormals);
-    VtValue OutNormalsVal;
-    HdVtBufferSource NormalsBuffer(TfToken("TempN"), InNormalsVal);
-    MeshUtil.ComputeTriangulatedFaceVaryingPrimvar(NormalsBuffer.GetData(), static_cast<int>(NormalsBuffer.GetNumElements()), NormalsBuffer.GetTupleType().type, &OutNormalsVal);
-    VtArray<GfVec3f> TriedNrms = OutNormalsVal.Get<VtArray<GfVec3f>>();
-    CopyData_DXFloat3<VtArray<GfVec3f>>(TriedNrms, SharedMeshData->Normals);
+
+    if (!InNormals.empty())
+    {
+        VtValue InNormalsVal(InNormals);
+        VtValue OutNormalsVal;
+        HdVtBufferSource NormalsBuffer(TfToken("TempN"), InNormalsVal);
+        MeshUtil.ComputeTriangulatedFaceVaryingPrimvar(NormalsBuffer.GetData(), static_cast<int>(NormalsBuffer.GetNumElements()), NormalsBuffer.GetTupleType().type, &OutNormalsVal);
+        VtArray<GfVec3f> TriedNrms = OutNormalsVal.Get<VtArray<GfVec3f>>();
+        CopyData_DXFloat3<VtArray<GfVec3f>>(TriedNrms, SharedMeshData->Normals);
+    }
+    else
+    {
+        std::cout << "RenderMesh::TriangulateUsdGeometry: Could not get normals for: '" << Mesh.GetDisplayName() << "'!" << "\n";
+    }
+
 
     // Triangulate Uvs
     const TfToken UVToken = TfToken(TokenAttrUVs);
@@ -229,12 +238,20 @@ void RenderMesh::TriangulateUsdGeometry()
         VtArray<GfVec2f> InUvs;
         UsdAttribute AttrUvs = Mesh.GetAttribute(UVToken);
         AttrUvs.Get<VtArray<GfVec2f>>(&InUvs);
-    
-        VtValue InUvsVal(InUvs);
-        VtValue OutUvsVal;
-        HdVtBufferSource UvsBuffer(TfToken("TempUvs"), InUvsVal);
-        MeshUtil.ComputeTriangulatedFaceVaryingPrimvar(UvsBuffer.GetData(), static_cast<int>(UvsBuffer.GetNumElements()), UvsBuffer.GetTupleType().type, &OutUvsVal);
-        VtArray<GfVec2f> TriedUvs = OutUvsVal.Get<VtArray<GfVec2f>>();
-        CopyData_DXFloat2<VtArray<GfVec2f>>(TriedUvs, SharedMeshData->UVs);
+
+        if (!InUvs.empty())
+        {
+            VtValue InUvsVal(InUvs);
+            VtValue OutUvsVal;
+            HdVtBufferSource UvsBuffer(TfToken("TempUvs"), InUvsVal);
+            MeshUtil.ComputeTriangulatedFaceVaryingPrimvar(UvsBuffer.GetData(), static_cast<int>(UvsBuffer.GetNumElements()), UvsBuffer.GetTupleType().type, &OutUvsVal);
+            VtArray<GfVec2f> TriedUvs = OutUvsVal.Get<VtArray<GfVec2f>>();
+            CopyData_DXFloat2<VtArray<GfVec2f>>(TriedUvs, SharedMeshData->UVs);
+        }
+        else
+        {
+            std::cout << "RenderMesh::TriangulateUsdGeometry: Could not get uvs for: '" << Mesh.GetDisplayName() << "'!" << "\n";
+        }
+
     }
 }

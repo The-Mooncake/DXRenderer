@@ -20,6 +20,7 @@ public:
 
     void Update(const CB_WVP& WVP);
     void ResetScene();
+    bool IsReady() { return bReady; };
 
 private:
     void ProcessScene();
@@ -53,4 +54,6 @@ private:
     class Renderer* R; 
 
     std::shared_ptr<struct MeshData> CurrentMesh;
+    
+    bool bReady = false;
 };

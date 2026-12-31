@@ -23,6 +23,24 @@
 #include "imgui_impl_dx12.h"
 
 
+void MainWindow::EvaluateRootDirectory()
+{
+    std::wstring Path(MAX_PATH, L'\0');
+    DWORD Copied = GetModuleFileNameW(NULL, Path.data(), MAX_PATH);
+    if (Copied == 0)
+    {
+        PostQuitMessage(1);
+        MessageBox(NULL,
+   _T("Evaluate RootDirectory failed!"),
+   _T("Failed to determine root directory from application folder!"),
+   NULL);
+    }
+    Path.resize(Copied);
+    
+    std::filesystem::path WinPath(Path);
+    RootDirectory = WinPath.parent_path();
+}
+
 MainWindow::MainWindow(HINSTANCE InHInstance)
 {
     nvtx3::scoped_range r{ "Init MainWindow" };
@@ -33,6 +51,9 @@ MainWindow::MainWindow(HINSTANCE InHInstance)
     Scene = std::make_unique<USDScene>();
     RendererDX = std::make_unique<Renderer>();
     UI = std::make_unique<UIBase>();
+    
+    EvaluateRootDirectory();
+    
 }
 
 MainWindow::~MainWindow()
@@ -171,8 +192,15 @@ int MainWindow::Run()
 {
     // Load the scene.
     Scene->LoadExampleCube();
-    RendererDX->Setup();
-
+    if (!RendererDX->Setup()) 
+    {
+        MessageBox(NULL,
+       _T("Could not set up the renderer!"),
+        _T("DXRenderer Setup failed!"),
+        NULL);
+        return 1;
+    }
+    
     // Init UI.
     if (!UI->InitImgui()) { return 1;}
     

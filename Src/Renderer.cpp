@@ -62,7 +62,8 @@ bool Renderer::Setup()
     if (!SetupImguiRendering())                     { return false; }
     
     SMPipe = std::make_unique<StaticMeshPipeline>(this);
-
+    if (!SMPipe->IsReady())                         { return false; }
+    
     // DX Setup correctly.
     bDXReady = true;
     return bDXReady;
@@ -73,6 +74,7 @@ bool Renderer::SetupDevice()
     HRESULT HR;
     bool bResult = false;
 
+#if defined(_DEBUG)
     if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&DebugController))))
     {
         DebugController->EnableDebugLayer();
@@ -85,7 +87,8 @@ bool Renderer::SetupDevice()
         PostQuitMessage(1);
         return bResult;
     }
-
+#endif
+    
     // Setup DX Factory
     HR = CreateDXGIFactory1(IID_PPV_ARGS(&Factory));
     if (FAILED(HR))
@@ -280,7 +283,7 @@ bool Renderer::SetupMeshRootSignature()
     if FAILED(HR)
     {
         MessageBoxW(nullptr, L"Failed to serialize root signature!", L"Error", MB_OK);
-        if (ErrorBlob) { ErrorBlob->Release(); }
+        if (ErrorBlob) { ErrorBlob.Reset(); }
         PostQuitMessage(1);
         return bResult;
     }
@@ -293,7 +296,7 @@ bool Renderer::SetupMeshRootSignature()
         return bResult;
     }
     RootSig->SetName(L"Main Mesh Root Signature");
-    SigBlob->Release();
+    SigBlob.Reset();
     if (ErrorBlob) { ErrorBlob->Release(); }
 
     bResult = true;
@@ -518,7 +521,7 @@ void Renderer::CleanupDepthStencilBuffer()
 {
     if (DepthBuffer.Get())
     {   
-        DepthBuffer->Release();
+        DepthBuffer.Reset();
     }
     WaitForPreviousFrame();
 }
@@ -534,8 +537,8 @@ void Renderer::ResizeFrameBuffers()
     CalculateAspectRatio();
 
     // Adjust viewport for DpiScaling.
-    Viewport.Width = Width;
-    Viewport.Height = Height;
+    Viewport.Width = static_cast<FLOAT>(Width);
+    Viewport.Height = static_cast<FLOAT>(Height);
 
     DXGI_SWAP_CHAIN_DESC desc = {};
     SwapChain->GetDesc(&desc);

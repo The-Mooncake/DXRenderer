@@ -235,6 +235,9 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
 	# PlugInfo
 	COMMAND ${CMAKE_COMMAND} -E copy_if_different "${PROJECT_DIR}/vcpkg_installed/x64-windows/lib/usd/plugInfo.json" "${BIN_DIR}/Debug/usd/"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${PROJECT_DIR}/vcpkg_installed/x64-windows/lib/usd/plugInfo.json" "${BIN_DIR}/Release/usd/"
-	
+		
+	# Meshs 
+	COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different  "${PROJECT_DIR}/../Meshes" "${BIN_DIR}/Debug/Meshes"
+	COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different  "${PROJECT_DIR}/../Meshes" "${BIN_DIR}/Release/Meshes"
 )
 

@@ -25,11 +25,11 @@ StaticMeshPipeline::StaticMeshPipeline(Renderer* InRenderer)
 
     ProcessScene(); // Load the one and only mesh.
     
-    CompileShaders();
-    CreatePSO();
-    SetupConstantBuffer();
-    SetupIndexBuffer();
-    SetupVertexBuffer();
+    if (! CompileShaders())                { return; }
+    if (! CreatePSO())                     { return; }
+    if (! SetupConstantBuffer())           { return; }
+    if (! SetupIndexBuffer())              { return; }
+    if (! SetupVertexBuffer())             { return; }
 
     HRESULT HR = R->Device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, R->CmdAllocator.Get(), MeshPSO.Get(), IID_PPV_ARGS(&CmdList));
     if (FAILED(HR))
@@ -38,6 +38,7 @@ StaticMeshPipeline::StaticMeshPipeline(Renderer* InRenderer)
         PostQuitMessage(1);
     }
     CmdList->Close();
+    bReady = true;
 }
 
 ComPtr<ID3D12GraphicsCommandList> StaticMeshPipeline::PopulateCmdList()

@@ -1,20 +1,11 @@
 #pragma once
 
 #include <string>
+#include "pch.h"
 
 //Usd
 #include "pxr/usd/usd/stage.h"
 
-namespace RendererAssets
-{
-    const std::string Tri =         std::string("C:/Users/olive/Documents/DXRenderer/Meshes/Triangle.usda");
-    const std::string QuadTri =     std::string("C:/Users/olive/Documents/DXRenderer/Meshes/QuadTriangulated.usda");
-    const std::string Quad =        std::string("C:/Users/olive/Documents/DXRenderer/Meshes/Quad.usda");
-    const std::string CubeTri =     std::string("C:/Users/olive/Documents/DXRenderer/Meshes/CubeTriangulated.usda");
-    const std::string Cube =        std::string("C:/Users/olive/Documents/DXRenderer/Meshes/Cube.usda");
-    const std::string FaceAndTri =  std::string("C:/Users/olive/Documents/DXRenderer/Meshes/FaceAndTri.usda");
-    
-}
 
 class USDScene
 {
@@ -30,12 +21,12 @@ public:
     const bool IsYUp() const { return bIsYUp; }
     
     // Example files.
-    void LoadExampleTri() { LoadScene(RendererAssets::Tri); } 
-    void LoadExampleQuadTri() { LoadScene(RendererAssets::QuadTri); } 
-    void LoadExampleQuad() { LoadScene(RendererAssets::Quad); } 
-    void LoadExampleCubeTri() { LoadScene(RendererAssets::CubeTri); } 
-    void LoadExampleCube() { LoadScene(RendererAssets::Cube); }
-    void LoadFaceAndTri() { LoadScene(RendererAssets::FaceAndTri); }
+    void LoadExampleTri(); 
+    void LoadExampleQuadTri();
+    void LoadExampleQuad(); 
+    void LoadExampleCubeTri(); 
+    void LoadExampleCube();
+    void LoadFaceAndTri();
 
 private:
     // USD Objects
