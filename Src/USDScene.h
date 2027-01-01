@@ -37,4 +37,6 @@ private:
     std::shared_ptr<class Camera> MainCamera;
     
     bool bIsYUp = true;
+    
+    void AddLog(std::string Message, bool NewLine = true);
 };

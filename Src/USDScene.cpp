@@ -8,6 +8,7 @@
 // USD
 #include <iostream>
 
+#include "UIBase.h"
 #include "pxr/usd/usd/stage.h"
 #include "pxr/usd/usdGeom/xform.h"
 #include "pxr/usd/usdGeom/sphere.h"
@@ -33,20 +34,30 @@ void USDScene::LoadExampleCubeTri()     { LoadScene(G_MainWindow->GetRootDirecto
 void USDScene::LoadExampleCube()        { LoadScene(G_MainWindow->GetRootDirectory().concat("\\Meshes\\Cube.usda").string()); }
 void USDScene::LoadFaceAndTri()         { LoadScene(G_MainWindow->GetRootDirectory().concat("\\Meshes\\FaceAndTri.usda").string()); }
 
+void USDScene::AddLog(std::string Message, bool NewLine)
+{
+    Message = NewLine ? Message + "\n" : Message;
+    G_MainWindow->UI->SceneLogAddLine(Message);
+}
+
 void USDScene::LoadScene(const std::string& Path)
 {
     nvtx3::scoped_range r{ "Load USD Scene" };
-
+    G_MainWindow->UI->SceneLogClear();
+    
     if (Path.empty()) { return; } 
     Stage = UsdStage::Open(Path); 
     if (Stage == nullptr) { return; }
+
+    AddLog(std::string("Opening USD Scene: " + Path));
     
     TfToken UpAxis;  
     Stage->GetMetadata(UsdGeomTokens->upAxis, &UpAxis);
     bIsYUp = (UpAxis == UsdGeomTokens->y);
     
-    UsdPrimRange Prims = Stage->TraverseAll();  
+    AddLog(std::string("Up Axis: " + UpAxis.GetString()));
     
+    UsdPrimRange Prims = Stage->Traverse();  
     for (UsdPrim Prim : Prims)
     {
         if (!Prim.IsValid()) { continue; }
@@ -54,14 +65,13 @@ void USDScene::LoadScene(const std::string& Path)
         SdfPath PrimPath = Prim.GetPath();
         TfToken Type = Prim.GetTypeName();
         
-        std::cout << "Prim name: " << Prim.GetName() << std::endl;
-        std::cout << "Path: " << PrimPath << std::endl;
-        std::cout << "Type: " << Type << std::endl;
-        std ::cout << "\n";
+        AddLog(std::string("Prim name: " + Prim.GetName().GetString()));
+        AddLog(std::string("Path: " + PrimPath.GetString()));
+        AddLog(std::string("Type: " + Type.GetString() + "\n")); // With a double line return.
         
         if (Type == TfToken("Xform"))
         {
-            std::cout << "Processing Xform..." << "\n";
+            AddLog(std::string("Processing Xform...")); 
         }
         else if (Type == TfToken("Mesh"))
         {
@@ -73,7 +83,7 @@ void USDScene::LoadScene(const std::string& Path)
         }
         else
         {
-            std::cout << "Processing unsupported type: " << Prim.GetTypeName() << "\n";
+            AddLog(std::string("Processing unsupported type: " + Prim.GetTypeName().GetString()));
         }
     }
 }

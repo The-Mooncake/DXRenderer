@@ -107,6 +107,7 @@ bool RenderMesh::Load(UsdPrim& InMesh)
     if (!ValidatePrim(InMesh))
     {
         std::cout << "USDReader::LoadMesh: Mesh at '" << InMesh.GetDisplayName() << "' does not have valid data!" << "\n";
+        MessageBoxW(nullptr, L"Failed to validate mesh while loading!", L"Error", MB_OK);
         return false; 
     }
 

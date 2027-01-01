@@ -21,7 +21,7 @@
 
 UIBase::UIBase()
 {
-    WindowFlags |= static_cast<int>(UIWindowFlags::Overlay);
+    ActiveWindowFlags |= static_cast<int>(UIWindowFlags::Overlay);
 }
 
 void UIBase::InitImgui()
@@ -92,6 +92,7 @@ void UIBase::RenderUI()
     WindowMenuBar();
     
     if (HasWindowFlag(UIWindowFlags::Overlay)) { ShowInfoOverlay(); }
+    if (HasWindowFlag(UIWindowFlags::SceneLoadMessage)) { ShowSceneLoadMessage(); }
     if (HasWindowFlag(UIWindowFlags::DemoUI)) { ImGui::ShowDemoWindow(); }
 
 }
@@ -106,11 +107,15 @@ void UIBase::WindowMenuBar()
             }
             if (ImGui::MenuItem("Show Info Overlay", nullptr, HasWindowFlag(UIWindowFlags::Overlay)))
             {
-                WindowFlags ^= static_cast<int>(UIWindowFlags::Overlay);
+                ActiveWindowFlags ^= static_cast<int>(UIWindowFlags::Overlay);
+            }            
+            if (ImGui::MenuItem("Show Scene Load Message", nullptr, HasWindowFlag(UIWindowFlags::SceneLoadMessage)))
+            {
+                ActiveWindowFlags ^= static_cast<int>(UIWindowFlags::SceneLoadMessage);
             }
             if (ImGui::MenuItem("Show Demo Window", nullptr, HasWindowFlag(UIWindowFlags::DemoUI)))
             {
-                WindowFlags ^= static_cast<int>(UIWindowFlags::DemoUI);
+                ActiveWindowFlags ^= static_cast<int>(UIWindowFlags::DemoUI);
             }
             if (ImGui::MenuItem("Exit")) {
                 PostQuitMessage(0);
@@ -175,6 +180,30 @@ void UIBase::ShowInfoOverlay()
             ImGui::EndPopup();
         }
     }
+    ImGui::End();
+}
+
+// Mostly taken from ImGui Examples.
+void UIBase::ShowSceneLoadMessage()
+{
+    ImGui::Begin("Scene Load Log");
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
+    
+    if (ImGui::BeginChild("scrolling", ImVec2(0, 0), ImGuiChildFlags_None, ImGuiWindowFlags_HorizontalScrollbar))
+    {
+        const char* Buf = SceneLogBuffer.begin();
+        const char* BufEnd = SceneLogBuffer.end();
+    
+        for (int LineNum = 0; LineNum < SceneLogLineOffsets.Size; LineNum++)
+        {
+            const char* LineStart = Buf + SceneLogLineOffsets[LineNum];
+            const char* LineEnd = (LineNum + 1 < SceneLogLineOffsets.Size) ? (Buf + SceneLogLineOffsets[LineNum + 1] - 1) : BufEnd;
+            ImGui::TextUnformatted(LineStart, LineEnd);
+        }
+    }
+    
+    ImGui::PopStyleVar();
+    ImGui::EndChild();
     ImGui::End();
 }
 
@@ -329,6 +358,24 @@ bool UIBase::OpenSceneBrowser()
 const bool UIBase::HasWindowFlag(UIWindowFlags Flag) const
 {
     const int FlagValue = static_cast<int>(Flag);
-    return (WindowFlags & FlagValue) == FlagValue;
+    return (ActiveWindowFlags & FlagValue) == FlagValue;
+}
+
+void UIBase::SceneLogAddLine(std::string& LogLine)
+{
+    int OldSize = SceneLogBuffer.size();
+    SceneLogBuffer.append(LogLine.c_str());
+    
+    for (int NewSize = SceneLogBuffer.size(); OldSize < NewSize; OldSize++)
+    {
+        if (SceneLogBuffer[OldSize] == '\n') { SceneLogLineOffsets.push_back(OldSize + 1); }
+    }
+}
+
+void UIBase::SceneLogClear()
+{
+    SceneLogBuffer.clear();
+    SceneLogLineOffsets.clear();
+    SceneLogLineOffsets.push_back(0);
 }
 

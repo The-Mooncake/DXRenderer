@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include "ImGuiDescHeap.h"
 
 // ImGui rendering heap desc global.
@@ -7,9 +8,12 @@ inline ImguiDescHeapAllocator ImguiHeapAlloc;
 
 enum class UIWindowFlags : int
 {
-    None            = 0,
-    Overlay         = 1 << 0,
-    DemoUI          = 1 << 1,
+    None                = 0,
+    Overlay             = 1 << 0,
+    SceneLoadMessage    = 1 << 1,
+    
+    // Can be removed later
+    DemoUI              = 1 << 2,
 };
 
 class UIBase
@@ -23,10 +27,15 @@ public:
     
     const float& GetDpiScale() const { return DpiScaling; } 
     
+    // Scene Log Window
+    void SceneLogAddLine(std::string& LogLine);
+    void SceneLogClear();
+    
 private:
     // UI Functions
     void WindowMenuBar();
     void ShowInfoOverlay();
+    void ShowSceneLoadMessage();
     
     // UX Functions
     void ViewportDrag();
@@ -38,11 +47,15 @@ private:
     const bool HasWindowFlag(UIWindowFlags Flag) const;
     
 private:
+    // Globals
     bool bInitialized = false;
-    
-    int WindowFlags = 0;
+    int ActiveWindowFlags = 0;
     
     // UI Scaling
     float DpiScaling = 1.0f;
     float ImguiUIScaling = 1.0f;
+    
+    // Scene Load Log
+    ImGuiTextBuffer     SceneLogBuffer;
+    ImVector<int>       SceneLogLineOffsets; // Index to lines offset. We maintain this with AddLog() calls.
 };
