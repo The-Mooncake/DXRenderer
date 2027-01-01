@@ -205,7 +205,7 @@ int MainWindow::Run()
     }
     
     // Init UI.
-    if (!UI->InitImgui()) { return 1;}
+    UI->InitImgui();
     if (!UI->HasInitialized()) { return 1; }
     
     // Show, the window hidden by default.
