@@ -33,7 +33,7 @@ private:
 class RenderMesh
 {
 public:
-    RenderMesh(const USDScene* InReader);
+    RenderMesh(USDScene* InReader);
     bool Load(class pxr::UsdPrim& InMesh);
 
     std::shared_ptr<MeshData> GetMeshData() { return SharedMeshData; }
@@ -57,7 +57,7 @@ private:
     void TriangulateUsdGeometry(); 
     
 private:
-    const USDScene* Reader = nullptr;
+    USDScene* Reader = nullptr;
     pxr::UsdPrim Mesh;
     std::shared_ptr<MeshData> SharedMeshData;
 };

@@ -80,7 +80,7 @@ void MeshData::ProcessVertices(bool bIsYUp)
     }
 }
 
-RenderMesh::RenderMesh(const USDScene* InReader)
+RenderMesh::RenderMesh(USDScene* InReader)
 {
     if (InReader == nullptr)
     {
@@ -106,8 +106,7 @@ bool RenderMesh::Load(UsdPrim& InMesh)
 {
     if (!ValidatePrim(InMesh))
     {
-        std::cout << "USDReader::LoadMesh: Mesh at '" << InMesh.GetDisplayName() << "' does not have valid data!" << "\n";
-        MessageBoxW(nullptr, L"Failed to validate mesh while loading!", L"Error", MB_OK);
+        Reader->AddLog(std::string("RenderMesh::Load: Mesh at '" + InMesh.GetDisplayName() + "' does not have valid data!"));
         return false; 
     }
 
@@ -227,7 +226,7 @@ void RenderMesh::TriangulateUsdGeometry()
     }
     else
     {
-        std::cout << "RenderMesh::TriangulateUsdGeometry: Could not get normals for: '" << Mesh.GetDisplayName() << "'!" << "\n";
+        Reader->AddLog(std::string("RenderMesh::TriangulateUsdGeometry: Could not get normals for: '" + Mesh.GetDisplayName() + "'!"));
     }
 
 
@@ -250,7 +249,7 @@ void RenderMesh::TriangulateUsdGeometry()
         }
         else
         {
-            std::cout << "RenderMesh::TriangulateUsdGeometry: Could not get uvs for: '" << Mesh.GetDisplayName() << "'!" << "\n";
+            Reader->AddLog(std::string("RenderMesh::TriangulateUsdGeometry: Could not get uvs for: '" + Mesh.GetDisplayName() + "'!"));
         }
 
     }

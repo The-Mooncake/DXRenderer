@@ -20,6 +20,8 @@ public:
     
     const bool IsYUp() const { return bIsYUp; }
     
+    void AddLog(std::string Message, bool NewLine = true);
+    
     // Example files.
     void LoadExampleTri(); 
     void LoadExampleQuadTri();
@@ -37,6 +39,4 @@ private:
     std::shared_ptr<class Camera> MainCamera;
     
     bool bIsYUp = true;
-    
-    void AddLog(std::string Message, bool NewLine = true);
 };

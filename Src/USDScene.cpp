@@ -45,16 +45,18 @@ void USDScene::LoadScene(const std::string& Path)
     nvtx3::scoped_range r{ "Load USD Scene" };
     G_MainWindow->UI->SceneLogClear();
     
+    AddLog(std::string("Opening USD Scene: '" + Path + "'"));
     if (Path.empty()) { return; } 
     Stage = UsdStage::Open(Path); 
-    if (Stage == nullptr) { return; }
-
-    AddLog(std::string("Opening USD Scene: " + Path));
+    if (Stage == nullptr)
+    {
+        AddLog(std::string("Error USD scene failed to open!" + Path));
+        return;
+    }
     
     TfToken UpAxis;  
     Stage->GetMetadata(UsdGeomTokens->upAxis, &UpAxis);
     bIsYUp = (UpAxis == UsdGeomTokens->y);
-    
     AddLog(std::string("Up Axis: " + UpAxis.GetString()));
     
     UsdPrimRange Prims = Stage->Traverse();  
