@@ -166,7 +166,14 @@ bool Renderer::SetupDevice()
         PostQuitMessage(1);
         return bResult;
     }
+    
     FenceEvent = CreateEvent(nullptr, false, false, nullptr);
+    if (FenceEvent == nullptr)
+    {
+        MessageBoxW(nullptr, L"Failed to create FenceEvent!", L"Error", MB_OK);
+        PostQuitMessage(1);
+        return bResult;
+    }
     
     // DX Viewport params
     Viewport.TopLeftX = 0.0f;
@@ -297,7 +304,7 @@ bool Renderer::SetupMeshRootSignature()
     }
     RootSig->SetName(L"Main Mesh Root Signature");
     SigBlob.Reset();
-    if (ErrorBlob) { ErrorBlob->Release(); }
+    if (ErrorBlob) { ErrorBlob.Reset(); }
 
     bResult = true;
     return bResult;
@@ -544,7 +551,7 @@ void Renderer::ResizeFrameBuffers()
     SwapChain->GetDesc(&desc);
 
     CleanupFrameBuffers();
-    //CleanupDepthStencilBuffer(); Errors if we do this, seems to work without needing to clear we just recreate on top.
+    CleanupDepthStencilBuffer(); 
 
     HRESULT result = SwapChain->ResizeBuffers(desc.BufferCount, Width, Height, desc.BufferDesc.Format, desc.Flags);
     assert(SUCCEEDED(result) && "Failed to resize swapchain.");

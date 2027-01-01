@@ -18,7 +18,8 @@ public:
     UIBase();
     
     void RenderUI();
-    bool InitImgui();
+    void InitImgui();
+    bool HasInitialized() const { return bInitialized; }
     
     const float& GetDpiScale() const { return DpiScaling; } 
     
@@ -37,6 +38,8 @@ private:
     const bool HasWindowFlag(UIWindowFlags Flag) const;
     
 private:
+    bool bInitialized = false;
+    
     int WindowFlags = 0;
     
     // UI Scaling

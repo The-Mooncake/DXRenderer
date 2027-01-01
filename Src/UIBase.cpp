@@ -24,7 +24,7 @@ UIBase::UIBase()
     WindowFlags |= static_cast<int>(UIWindowFlags::Overlay);
 }
 
-bool UIBase::InitImgui()
+void UIBase::InitImgui()
 {
     IMGUI_CHECKVERSION();
     
@@ -59,16 +59,16 @@ bool UIBase::InitImgui()
     {
         MessageBoxW(nullptr, L"Failed to initialise ImGui Win32!", L"Error", MB_OK);
         PostQuitMessage(1);
-        return false;
+        return;
     }
     if (!ImGui_ImplDX12_Init(&init_info))
     {
         MessageBoxW(nullptr, L"Failed to Initialise ImGui DX12!", L"Error", MB_OK);
         PostQuitMessage(1);
-        return false;
+        return;
     }
     
-    return true;
+    bInitialized = true;
 }
 
 void UIBase::RenderUI()

@@ -59,9 +59,12 @@ MainWindow::MainWindow(HINSTANCE InHInstance)
 MainWindow::~MainWindow()
 {
     // Shutdown imgui
-    ImGui_ImplDX12_Shutdown();
-    ImGui_ImplWin32_Shutdown();
-    ImGui::DestroyContext();
+    if (UI->HasInitialized())
+    {
+        ImGui_ImplDX12_Shutdown();
+        ImGui_ImplWin32_Shutdown();
+        ImGui::DestroyContext();        
+    }
 
     // Clear ptr
     G_MainWindow = nullptr;
@@ -203,6 +206,7 @@ int MainWindow::Run()
     
     // Init UI.
     if (!UI->InitImgui()) { return 1;}
+    if (!UI->HasInitialized()) { return 1; }
     
     // Show, the window hidden by default.
     ShowWindow(hWnd, SW_SHOW);

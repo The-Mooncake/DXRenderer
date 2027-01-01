@@ -1,7 +1,6 @@
 #pragma once
 
 #include "DirectXMath.h"
-#include "MainWindow.h"
 
 // Global ptr to the main window instance.
 inline class MainWindow* G_MainWindow = nullptr;

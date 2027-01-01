@@ -28,14 +28,18 @@ StaticMeshPipeline::StaticMeshPipeline(Renderer* InRenderer)
     if (! CompileShaders())                { return; }
     if (! CreatePSO())                     { return; }
     if (! SetupConstantBuffer())           { return; }
-    if (! SetupIndexBuffer())              { return; }
-    if (! SetupVertexBuffer())             { return; }
+    if (CurrentMesh) // Don't set up buffers if no mesh available - due to an empty scene.
+    {
+        if (! SetupIndexBuffer())              { return; }
+        if (! SetupVertexBuffer())             { return; }
+    }
 
     HRESULT HR = R->Device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, R->CmdAllocator.Get(), MeshPSO.Get(), IID_PPV_ARGS(&CmdList));
     if (FAILED(HR))
     {
         MessageBoxW(nullptr, L"Failed to create 'StaticMeshPipeline' command list!", L"Error", MB_OK);
         PostQuitMessage(1);
+        return;
     }
     CmdList->Close();
     bReady = true;
@@ -74,13 +78,16 @@ ComPtr<ID3D12GraphicsCommandList> StaticMeshPipeline::PopulateCmdList()
     D3D12_GPU_DESCRIPTOR_HANDLE CbHandle(ConstantBufferHeap->GetGPUDescriptorHandleForHeapStart());
     CmdList->SetGraphicsRootDescriptorTable(0, CbHandle);
     
-    // Mesh rendering
-    CmdList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    CmdList->IASetVertexBuffers(0, 1, &VertexBufferView);
-    CmdList->IASetIndexBuffer(&IndexBufferView);
+    if (CurrentMesh)
+    {
+        // Mesh rendering
+        CmdList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+        CmdList->IASetVertexBuffers(0, 1, &VertexBufferView);
+        CmdList->IASetIndexBuffer(&IndexBufferView);
 
-    const UINT NumIndices = static_cast<UINT>(CurrentMesh->Indices.size()); 
-    CmdList->DrawIndexedInstanced(NumIndices, 1, 0 ,0, 0);
+        const UINT NumIndices = static_cast<UINT>(CurrentMesh->Indices.size()); 
+        CmdList->DrawIndexedInstanced(NumIndices, 1, 0 ,0, 0);        
+    }
     
     // Finalise command list and queues.
     CmdList->EndEvent();
@@ -96,8 +103,9 @@ ComPtr<ID3D12GraphicsCommandList> StaticMeshPipeline::PopulateCmdList()
 
 inline void StaticMeshPipeline::ProcessScene()
 {
-    if (G_MainWindow->Scene->GetMeshes().size() <= 0)
+    if (G_MainWindow->Scene->GetMeshes().empty())
     {
+        CurrentMesh.reset();
         return;
     }
     
@@ -110,8 +118,11 @@ void StaticMeshPipeline::ResetScene()
     IndexBuffer.Reset();
     VertexBuffer.Reset();
     ProcessScene();
-    SetupIndexBuffer();
-    SetupVertexBuffer();
+    if (CurrentMesh) // Don't set up buffers if no mesh available - due to an empty scene.
+    {
+        SetupIndexBuffer();
+        SetupVertexBuffer();        
+    }
 }
 
 void StaticMeshPipeline::Update(const CB_WVP& WVP)
@@ -175,7 +186,7 @@ bool StaticMeshPipeline::CreatePSO()
     D3D12_RASTERIZER_DESC Raster_Desc{};
     Raster_Desc.FillMode = D3D12_FILL_MODE_SOLID;
     Raster_Desc.CullMode = D3D12_CULL_MODE_BACK; 
-    Raster_Desc.FrontCounterClockwise = false;
+    Raster_Desc.FrontCounterClockwise = true;
     Raster_Desc.DepthBias = D3D12_DEFAULT_DEPTH_BIAS;
     Raster_Desc.DepthBiasClamp = D3D12_DEFAULT_DEPTH_BIAS_CLAMP;
     Raster_Desc.SlopeScaledDepthBias = D3D12_DEFAULT_SLOPE_SCALED_DEPTH_BIAS;
@@ -385,11 +396,6 @@ bool StaticMeshPipeline::SetupVertexBuffer()
     VertexBufferView.SizeInBytes = VertexBufferSize;
 
     VertexBuffer->SetName(L"Vertex Buffer");
-
-    R->Device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&R->Fence));
-    R->FenceValue = 1;
-    R->FenceEvent = CreateEvent(nullptr, false, false, nullptr);
-    R->WaitForPreviousFrame();
 
     bResult = true;
     return bResult;

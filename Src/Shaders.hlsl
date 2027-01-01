@@ -50,9 +50,11 @@ float4 PSMain(VS_OUTPUT In) : SV_TARGET
     // Angle
     float3 LightDir = In.Normal - LightPosition;
     float Lambert = dot(normalize(In.Normal), normalize(LightDir));
+    float3 LightDir = LightPosition - In.Position;
+    float Lambert = dot(normalize(LightDir), normalize(In.Normal));
 
     // Falloff - not working.
-    float LightDist = length(LightPosition - In.Position);
+    float LightDist = length(LightDir);
     float Attenuation = 1 / (LightDist * LightDist);
     //float LightStrength = LightIntensity / LightDist * (LightIntensity + a * LightDist + b * LightDist * LightDist);
     float Lighting = Attenuation * Lambert;

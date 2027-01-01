@@ -33,7 +33,7 @@ DirectX::XMFLOAT3 MeshData::VectorToRenderSpace(bool bIsYUp, size_t Idx, std::ve
     }
     else
     {
-        return DirectX::XMFLOAT3(Data[Idx].x, Data[Idx].z, Data[Idx].y);
+        return DirectX::XMFLOAT3(Data[Idx].x, Data[Idx].z, -Data[Idx].y);
     }
 }
 
@@ -98,9 +98,8 @@ bool RenderMesh::ValidatePrim(UsdPrim& Mesh)
     bool bHasIndices = Mesh.HasAttribute(UsdGeomTokens->faceVertexIndices);
     bool bHasPoints = Mesh.HasAttribute(UsdGeomTokens->points);
     bool bHasNormals = Mesh.GetAttribute(UsdGeomTokens->normals) ? Mesh.GetAttribute(UsdGeomTokens->normals).HasAuthoredValue() : false;
-    bool bHasUVs = Mesh.GetAttribute(TfToken(TokenAttrUVs)) ? Mesh.GetAttribute(TfToken(TokenAttrUVs)).HasAuthoredValue() : false;
-
-    return bIsPointBased && bHasIndices && bHasPoints && bHasNormals && bHasUVs;
+    
+    return bIsPointBased && bHasIndices && bHasPoints && bHasNormals;
 }
 
 bool RenderMesh::Load(UsdPrim& InMesh)

@@ -1,5 +1,6 @@
 #include "USDScene.h"
 
+#include "MainWindow.h"
 #include "RenderMesh.h"
 #include "Camera.h"
 #include <nvtx3/nvtx3.hpp>

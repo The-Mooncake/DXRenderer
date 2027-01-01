@@ -120,8 +120,8 @@ public:
 
     // Synchronisation
     ComPtr<ID3D12Fence> Fence;
-    UINT64 FenceValue = 0;
-    HANDLE FenceEvent;
+    UINT64 FenceValue = 1; // Fence starts at 1 to skip first frame in event of bad scene data.
+    HANDLE FenceEvent = nullptr;
     
     // World Constants
     CB_WVP WVP; // World View Projection buffer.
